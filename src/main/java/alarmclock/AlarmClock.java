@@ -61,7 +61,7 @@ public class AlarmClock implements Runnable {
         AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
         Clip clip = AudioSystem.getClip();
         clip.open(audioStream);
-        clip.start();
+        clip.loop(Clip.LOOP_CONTINUOUSLY);
         System.out.print("\nPress ENTER to stop the alarm...");
         scanner.nextLine();
         clip.stop();
