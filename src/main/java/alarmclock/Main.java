@@ -10,20 +10,22 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
         LocalTime alarmTime = null;
+
+        String filePath = "/home/bax/NetBeansProjects/AlarmClock/src/main/java/alarmclock/alarmSound.wav";
+
         while (alarmTime == null) {
             try {
-                System.out.print("Enter an alarm time (HH:MM:SS): ");
+                System.out.print("Enter an alarm time (hh:mm AM/PM): ");
                 String inputTime = scanner.nextLine();
 
                 alarmTime = LocalTime.parse(inputTime, formatter);
-                System.out.println(alarmTime);
             } catch (DateTimeParseException e) {
                 System.out.println("Invalid time format.");
             }
         }
-        AlarmClock alarmClock = new AlarmClock(alarmTime);
+        AlarmClock alarmClock = new AlarmClock(alarmTime, filePath);
         Thread alarmThread = new Thread(alarmClock);
         alarmThread.start();
 
