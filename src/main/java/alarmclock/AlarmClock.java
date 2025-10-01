@@ -3,6 +3,8 @@ package alarmclock;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalTime;
+import java.util.Scanner;
+
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -13,30 +15,27 @@ public class AlarmClock implements Runnable {
 
     private final LocalTime alarmTime;
     private final String filePath;
+    private final Scanner scanner;
 
-    AlarmClock(LocalTime alarmTime, String filePath) {
+    AlarmClock(LocalTime alarmTime, String filePath, Scanner scanner) {
         this.alarmTime = alarmTime;
         this.filePath = filePath;
+        this.scanner = scanner;
     }
 
     @Override
     public void run() {
         while (true) {
+            LocalTime now = LocalTime.now();
+            System.out.printf("\r%s", formatTime(now));
+
+            if (now.equals(alarmTime) || (now.isAfter(alarmTime) && now.isBefore(alarmTime.plusMinutes(1)))) {
+                break;
+            }
+
             try {
-                LocalTime now = LocalTime.now();
-                int hour = now.getHour() % 12;
-                if (hour == 0)
-                    hour = 12; // 0 should be displayed as 12 in 12-hour format
-                String amPm = now.getHour() >= 12 ? "PM" : "AM";
-                System.out.printf("\r%02d:%02d:%02d %s", hour, now.getMinute(), now.getSecond(), amPm);
-
-                if (now.equals(alarmTime) || (now.isAfter(alarmTime) && now.isBefore(alarmTime.plusMinutes(1)))) {
-                    break;
-                }
-
-                Thread.sleep(1000);
+                Thread.sleep(500);
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
                 return;
             }
         }
@@ -48,6 +47,14 @@ public class AlarmClock implements Runnable {
         }
     }
 
+    private String formatTime(LocalTime time) {
+        int hour = time.getHour() % 12;
+        if (hour == 0)
+            hour = 12;
+        String amPm = time.getHour() >= 12 ? "PM" : "AM";
+        return String.format("%02d:%02d:%02d %s", hour, time.getMinute(), time.getSecond(), amPm);
+    }
+
     private void playSound()
             throws UnsupportedAudioFileException, IOException, LineUnavailableException, InterruptedException {
         File audioFile = new File(filePath);
@@ -55,7 +62,9 @@ public class AlarmClock implements Runnable {
         Clip clip = AudioSystem.getClip();
         clip.open(audioStream);
         clip.start();
-
-        Thread.sleep(5000);
+        System.out.print("\nPress ENTER to stop the alarm...");
+        scanner.nextLine();
+        clip.stop();
+        scanner.close();
     }
 }

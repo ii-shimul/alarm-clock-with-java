@@ -25,10 +25,8 @@ public class Main {
                 System.out.println("Invalid time format.");
             }
         }
-        AlarmClock alarmClock = new AlarmClock(alarmTime, filePath);
+        AlarmClock alarmClock = new AlarmClock(alarmTime, filePath, scanner);
         Thread alarmThread = new Thread(alarmClock);
         alarmThread.start();
-
-        scanner.close();
     }
 }
